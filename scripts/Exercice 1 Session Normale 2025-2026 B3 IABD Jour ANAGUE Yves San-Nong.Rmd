@@ -1,0 +1,137 @@
+---
+title: "Exercice 1 Session Normale 1 2025-2026 B3 IABD Jour"
+author: "NOM ET PRENOMS: ANAGUE Yves San-Nong"
+date: "2026-02-20"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## 1. Importez la serie avec RStudio
+
+## chargement des packages
+
+```{r}
+library(tidyverse)
+library(dygraphs)
+library(forecast) 
+library(tseries)  
+library(hts)      
+library(TSstudio)
+library(lubridate)
+```
+
+
+## importation des donnees
+
+```{r}
+airmiles <- read.csv("data/airmiles.csv", header = TRUE)
+class(airmiles)
+```
+
+
+## affichage des premieres lignes
+
+```{r}
+head(airmiles, 5)
+```
+
+
+## structure du dataframe
+
+```{r}
+str(airmiles)
+```
+
+
+## 2. Dater la serie mensuelle avec avec RStudio
+## creation de la serie temporelle
+
+```{r}
+airmiles.ts <- ts(data = airmiles[, 1],
+                  start = c(1996, 1),
+                  end = c(2005, 6),
+                  frequency = 12
+)
+```
+
+
+## affichage des caracteristiques de la serie
+
+```{r}
+ts_info(airmiles.ts)
+```
+
+
+
+## 3. Tracer la série et examiner sa tendance, sa saisonnalité et tout aspect particulier que cette série pourrait mettre en évidence :
+
+## Representation graphique de la serie temporelle
+
+```{r}
+main <- "Distances parcourues par les compagnies aeriennes americaines (passengers-miles)"
+xlab <- "Mois"
+ylab <- "Passengers-miles"
+
+dygraph(airmiles.ts,
+        main = main,
+        xlab = xlab,
+        ylab = ylab
+) %>%
+dyRangeSelector()
+```
+
+
+## decomposition
+## tendance, saisonnalite et l erreur
+
+```{r}
+decompose <- decompose(airmiles.ts)
+
+# on partitionne le graphe en 4
+par(mfrow = c(2,2))
+
+# observations
+main <- "Observations"
+ylab <- "Distances parcourues (passengers-miles)"
+plot.ts(decompose$x, 
+        col = "darkblue", 
+        main = main, ylab = ylab, lw = 1.25)
+
+# tendance
+main <- "Tendance"
+ylab <- "Trend"
+plot.ts(decompose$trend, 
+        col = "darkgreen", 
+        main = main, ylab = ylab, lw = 1.25)
+
+# saisonnalite
+main <- "Saisonnalite"
+ylab <- "Saisonnalite"
+plot.ts(decompose$seasonal, 
+        col = "darkorange", 
+        main = main, ylab = ylab, lw = 1.25)
+
+# erreur (residus)
+main <- "Residus"
+ylab <- "Residus"
+plot.ts(decompose$random, 
+        col = "darkred", 
+        main = main, ylab = ylab, lw = 1.25)
+
+```
+
+## Examination :
+
+## La série temporelle des distances parcourues par les compagnies aériennes américaines (passengers-miles), montre une tendance croissante traduisant l’augmentation progressive de l’activité du transport aérien sur la période étudiée. Nous observons aussi une saisonnalité avec des variations régulières qui se répètent chaque année concernant le transport aérien. Concernant les Residus, ils représentent les fluctuations imprévues autour de la tendance et de la saisonnalité, et ceci correspond à la marge d’erreur.
+
+```{r}
+
+```
+
+
